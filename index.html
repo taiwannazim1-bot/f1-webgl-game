@@ -10,423 +10,379 @@
       margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
       background: #090d14; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif;
     }
-    canvas { display: block; width: 100%; height: 100%; }
-
-    /* Landscape prompt on portrait phones */
-    #rotateTip {
-      display: none; position: fixed; inset: 0; z-index: 80;
-      background: rgba(9, 13, 20, 0.96); color: #fff;
-      align-items: center; justify-content: center; text-align: center; padding: 24px;
-      flex-direction: column; gap: 12px;
-    }
-    @media (orientation: portrait) and (max-width: 900px) {
-      #rotateTip.show { display: flex; }
-    }
-
-    /* Main Menu */
+    #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
     #menu {
-      position: fixed; inset: 0; z-index: 30;
-      background: radial-gradient(circle at 80% 20%, rgba(225,6,0,0.28), rgba(9,13,20,0.96) 65%);
-      display: flex; flex-direction: column; justify-content: space-between; padding: 14px 18px;
-      overflow-y: auto;
+      position: fixed; inset: 0; z-index: 20;
+      background: rgba(9, 13, 20, 0.92);
+      display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; padding: 16px;
     }
-    .top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.14); padding-bottom: 8px; }
-    .title { font-size: 24px; font-weight: 900; letter-spacing: 1px; }
+    .box {
+      width: 100%; max-width: 680px; background: #121926; border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 14px; padding: 14px;
+    }
+    .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .title { font-size: 22px; font-weight: 900; }
     .title span { color: #e10600; }
-    .grid { display: grid; grid-template-columns: repeat(3, minmax(180px, 1fr)); gap: 10px; margin: 10px 0; }
-    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
-    .card { background: rgba(18, 24, 36, 0.92); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 10px; }
-    .card h3 { margin: 0 0 8px; font-size: 12px; color: #ff6b5b; }
-    .cars { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .car-btn {
-      background: #0d121c; border: 1px solid rgba(255,255,255,0.16); color: #fff;
-      border-radius: 8px; padding: 7px; font-size: 11px; text-align: right; cursor: pointer;
+    .row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .btn {
+      background: #0b1019; color: #fff; border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 8px; padding: 7px 11px; font-size: 12px; cursor: pointer;
     }
-    .car-btn.active { border-color: #e10600; background: rgba(225,6,0,0.22); font-weight: 700; }
-    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-left: 5px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip {
-      background: #0d121c; border: 1px solid rgba(255,255,255,0.16); color: #fff;
-      border-radius: 999px; padding: 6px 10px; font-size: 11px; cursor: pointer;
+    .btn.on { background: #e10600; border-color: #ff6b5b; font-weight: 700; }
+    .go {
+      width: 100%; background: #e10600; color: #fff; border: none; border-radius: 10px;
+      padding: 13px; font-size: 16px; font-weight: 900; cursor: pointer;
     }
-    .chip.active { background: #e10600; border-color: #ff6b5b; font-weight: 700; }
-    .actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .btn-go { background: #e10600; color: #fff; border: none; border-radius: 10px; padding: 11px 20px; font-size: 14px; font-weight: 800; cursor: pointer; }
-    .btn-sub { background: #1c2536; color: #fff; border: 1px solid rgba(255,255,255,0.22); border-radius: 10px; padding: 11px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
-
-    /* HUD */
     #hud {
       display: none; position: fixed; inset: 0; z-index: 15; pointer-events: none;
       flex-direction: column; justify-content: space-between; padding: 8px 12px;
     }
-    .hud-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .panel {
-      background: rgba(9, 13, 20, 0.78); border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 10px; padding: 6px 10px; font-size: 11px; line-height: 1.4;
+    .top { display: flex; justify-content: space-between; gap: 8px; }
+    .tag {
+      background: rgba(9,13,20,0.8); border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 9px; padding: 6px 10px; font-size: 11px; line-height: 1.45;
     }
     .lights { display: flex; gap: 5px; margin-top: 4px; }
-    .bulb { width: 12px; height: 12px; border-radius: 50%; background: #2c1111; border: 1px solid #522; }
-    .bulb.on { background: #ff1e00; box-shadow: 0 0 10px #ff1e00; }
-    .bulb.go { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
-    .hud-ctrl { pointer-events: auto; display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
-    .hud-ctrl button, .hud-ctrl select {
+    .l { width: 11px; height: 11px; border-radius: 50%; background: #2b1111; }
+    .l.on { background: #ff1e00; box-shadow: 0 0 8px #ff1e00; }
+    .l.go { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .hud-actions { pointer-events: auto; display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+    .hud-actions button {
       background: #141c2b; color: #fff; border: 1px solid rgba(255,255,255,0.22);
-      border-radius: 7px; padding: 4px 8px; font-size: 11px;
+      border-radius: 6px; padding: 4px 8px; font-size: 11px;
     }
-    #banner {
+    #msg {
       align-self: center; background: rgba(0,0,0,0.82); border: 1px solid rgba(255,255,255,0.22);
       border-radius: 999px; padding: 5px 14px; font-size: 12px; font-weight: 800;
     }
     .pads { display: flex; justify-content: space-between; align-items: flex-end; pointer-events: auto; }
-    .pad-group { display: flex; gap: 8px; }
+    .grp { display: flex; gap: 8px; }
     .pad {
-      background: rgba(15, 21, 33, 0.9); color: #fff; border: 1px solid rgba(255,255,255,0.26);
-      border-radius: 12px; padding: 14px 20px; font-size: 14px; font-weight: 900; touch-action: none;
+      background: rgba(15,21,33,0.92); color: #fff; border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 12px; padding: 15px 22px; font-size: 14px; font-weight: 900; touch-action: none;
     }
     .pad.active { background: #e10600; }
-    .shake { animation: sh 0.16s linear 2; }
-    @keyframes sh {
-      0%,100% { transform: translate(0,0); }
-      25% { transform: translate(-5px,3px); }
-      75% { transform: translate(5px,-3px); }
-    }
+    .shake { animation: sh 0.15s linear 2; }
+    @keyframes sh { 0%,100%{transform:translate(0,0)} 25%{transform:translate(-5px,3px)} 75%{transform:translate(5px,-3px)} }
   </style>
 </head>
 <body>
-  <div id="rotateTip" class="show">
-    <div style="font-size:20px;font-weight:900;">FORMULA <span style="color:#e10600;">SIM</span></div>
-    <div>اقلب الهاتف أفقياً (Landscape) للعب السباق</div>
-    <button class="btn-sub" id="btnIgnoreRotate">متابعة رغم ذلك</button>
-  </div>
+  <canvas id="c"></canvas>
 
   <div id="menu">
-    <div>
-      <div class="top">
+    <div class="box">
+      <div class="head">
         <div class="title">FORMULA <span>SIM</span></div>
-        <div id="engineBadge" style="font-size:11px;opacity:.85;">Audio + Physics Ready</div>
+        <div style="font-size:11px;color:#94a3b8;">جاهز للسباق</div>
       </div>
-      <div class="grid">
-        <div class="card">
-          <h3>اختيار السيارة</h3>
-          <div class="cars" id="carList"></div>
-        </div>
-        <div class="card">
-          <h3>الحلبة</h3>
-          <div class="chips" id="trackChips">
-            <button class="chip active" data-track="monza">Monza</button>
-            <button class="chip" data-track="silverstone">Silverstone</button>
-            <button class="chip" data-track="interlagos">Interlagos</button>
-          </div>
-          <h3 style="margin-top:10px;">الطقس</h3>
-          <div class="chips" id="weatherChips">
-            <button class="chip active" data-weather="dry">Dry</button>
-            <button class="chip" data-weather="rain">Rain Mirror</button>
-          </div>
-        </div>
-        <div class="card">
-          <h3>الإطارات والنظام</h3>
-          <div class="chips" id="tireChips">
-            <button class="chip active" data-tire="SOFT">Soft</button>
-            <button class="chip" data-tire="MEDIUM">Medium</button>
-            <button class="chip" data-tire="HARD">Hard</button>
-          </div>
-          <div style="margin-top:10px;font-size:11px;opacity:.85;">
-            صوت محرك + مكابح + اصطدام واقعي (Web Audio)
-          </div>
-        </div>
+      <div class="row" id="teamRow"></div>
+      <div class="row" id="trackRow">
+        <button type="button" class="btn on" data-t="monza">Monza</button>
+        <button type="button" class="btn" data-t="silverstone">Silverstone</button>
+        <button type="button" class="btn" data-t="interlagos">Interlagos</button>
       </div>
-    </div>
-    <div class="actions">
-      <button class="btn-sub" id="btnLandscape">قفل الوضع الأفقي</button>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn-sub" id="btnQuali">تصفيات (Q1-Q3)</button>
-        <button class="btn-go" id="btnRace">بدء السباق</button>
+      <div class="row" id="weatherRow">
+        <button type="button" class="btn on" data-w="dry">جاف</button>
+        <button type="button" class="btn" data-w="rain">مطر (انعكاس)</button>
       </div>
+      <div class="row" id="modeRow">
+        <button type="button" class="btn on" data-m="race">سباق (5 أضواء)</button>
+        <button type="button" class="btn" data-m="quali">تصفيات (Q1-Q3)</button>
+      </div>
+      <button type="button" class="go" id="btnGo">ادخل للطراك وابدأ</button>
     </div>
   </div>
 
   <div id="hud">
-    <div class="hud-row">
-      <div class="panel">
-        <div id="hudMode" style="font-weight:900;color:#ff6b5b;">FORMULA SIM</div>
-        <div id="hudStats">0 km/h | L1/3 | SOFT 100%</div>
-        <div id="hudPen">Pen: +0s | Limits: 0/3 | DRS: OFF</div>
+    <div class="top">
+      <div class="tag">
+        <div id="stLine" style="font-weight:800;color:#ff6b5b;">RACE</div>
+        <div id="telLine">0 km/h | L1/3 | SOFT 100%</div>
+        <div id="penLine">Pen: +0s | Limits: 0/3 | DRS: OFF</div>
         <div class="lights" id="lights">
-          <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+          <div class="l"></div><div class="l"></div><div class="l"></div><div class="l"></div><div class="l"></div>
         </div>
-        <div class="hud-ctrl">
-          <button id="btnPit">Pit</button>
-          <button id="btnDrs">DRS</button>
-          <button id="btnMute">Sound: ON</button>
-          <select id="hudWeather">
-            <option value="dry">Dry</option>
-            <option value="rain">Rain Mirror</option>
-          </select>
-          <button id="btnBackMenu">Menu</button>
+        <div class="hud-actions">
+          <button type="button" id="bPit">Pit</button>
+          <button type="button" id="bDrs">DRS</button>
+          <button type="button" id="bRain">Rain</button>
+          <button type="button" id="bMute">Sound</button>
+          <button type="button" id="bMenu">Menu</button>
         </div>
       </div>
-      <div class="panel" id="board" style="min-width:155px;"></div>
+      <div class="tag" id="lb" style="min-width:150px;"></div>
     </div>
-    <div id="banner">READY</div>
+    <div id="msg">انطلق</div>
     <div class="pads">
-      <div class="pad-group">
-        <button class="pad" id="pLeft">◀</button>
-        <button class="pad" id="pRight">▶</button>
+      <div class="grp">
+        <button type="button" class="pad" id="pL">◀</button>
+        <button type="button" class="pad" id="pR">▶</button>
       </div>
-      <div class="pad-group">
-        <button class="pad" id="pBrake">BRK</button>
-        <button class="pad" id="pGas">GAS</button>
+      <div class="grp">
+        <button type="button" class="pad" id="pB">BRK</button>
+        <button type="button" class="pad" id="pG">GAS</button>
       </div>
     </div>
   </div>
 
-  <canvas id="gameCanvas"></canvas>
-
   <script>
-    // Orientation lock helper
-    document.getElementById('btnIgnoreRotate').onclick = () => document.getElementById('rotateTip').classList.remove('show');
-    document.getElementById('btnLandscape').onclick = async () => {
-      try {
-        if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
-        if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
-      } catch (_) {}
-      document.getElementById('rotateTip').classList.remove('show');
-    };
+    const TEAMS = [
+      { name: 'Ferrari #16', c: '#dc0000', a: '#fff200' },
+      { name: 'McLaren #4', c: '#ff8000', a: '#111827' },
+      { name: 'Mercedes #63', c: '#00d2be', a: '#e2e8f0' },
+      { name: 'Red Bull #1', c: '#1e40af', a: '#facc15' },
+      { name: 'Aston #14', c: '#006f62', a: '#d9f99d' },
+      { name: 'Alpine #10', c: '#ec4899', a: '#38bdf8' }
+    ];
+    const cfg = { team: TEAMS[0], track: 'monza', weather: 'dry', mode: 'race' };
 
-    // Web Audio API: F1 Engine + Brake Screech + Crash Impact
-    const audio = {
-      ctx: null, osc1: null, osc2: null, gain: null, muted: false, lastCrash: 0, lastBrake: 0,
+    const teamRow = document.getElementById('teamRow');
+    TEAMS.forEach((t, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn' + (i === 0 ? ' on' : '');
+      b.textContent = t.name;
+      b.style.borderRight = `4px solid ${t.c}`;
+      b.onclick = () => {
+        cfg.team = t;
+        [...teamRow.children].forEach(x => x.classList.remove('on'));
+        b.classList.add('on');
+      };
+      teamRow.appendChild(b);
+    });
+
+    const wireBtns = (id, key, attr) => {
+      const el = document.getElementById(id);
+      [...el.children].forEach(b => b.onclick = () => {
+        cfg[key] = b.dataset[attr];
+        [...el.children].forEach(x => x.classList.remove('on'));
+        b.classList.add('on');
+      });
+    };
+    wireBtns('trackRow', 'track', 't');
+    wireBtns('weatherRow', 'weather', 'w');
+    wireBtns('modeRow', 'mode', 'm');
+
+    const sfx = {
+      ctx: null, o1: null, o2: null, g: null, muted: false, lastBrk: 0, lastHit: 0,
       init() {
         if (this.ctx) return;
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
         this.ctx = new AC();
-        this.osc1 = this.ctx.createOscillator();
-        this.osc2 = this.ctx.createOscillator();
-        this.gain = this.ctx.createGain();
-        this.osc1.type = 'sawtooth';
-        this.osc2.type = 'triangle';
-        this.osc1.frequency.value = 95;
-        this.osc2.frequency.value = 190;
-        this.gain.gain.value = 0.0001;
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.value = 900;
-        this.osc1.connect(filter); this.osc2.connect(filter);
-        filter.connect(this.gain); this.gain.connect(this.ctx.destination);
-        this.osc1.start(); this.osc2.start();
+        this.o1 = this.ctx.createOscillator(); this.o2 = this.ctx.createOscillator();
+        this.g = this.ctx.createGain();
+        const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 920;
+        this.o1.type = 'sawtooth'; this.o2.type = 'triangle';
+        this.g.gain.value = 0.0001;
+        this.o1.connect(lp); this.o2.connect(lp); lp.connect(this.g); this.g.connect(this.ctx.destination);
+        this.o1.start(); this.o2.start();
       },
-      updateEngine(speedNorm, active) {
-        if (!this.ctx || this.muted) { if (this.gain) this.gain.gain.value = 0.0001; return; }
+      eng(v, active) {
+        if (!this.ctx || this.muted) { if (this.g) this.g.gain.value = 0.0001; return; }
         if (this.ctx.state === 'suspended') this.ctx.resume();
-        const rpmFreq = 90 + speedNorm * 680;
-        this.osc1.frequency.setTargetAtTime(rpmFreq, this.ctx.currentTime, 0.05);
-        this.osc2.frequency.setTargetAtTime(rpmFreq * 2.02, this.ctx.currentTime, 0.05);
-        this.gain.gain.setTargetAtTime(active ? (0.03 + speedNorm * 0.09) : 0.0001, this.ctx.currentTime, 0.06);
+        const f = 95 + v * 680;
+        this.o1.frequency.setTargetAtTime(f, this.ctx.currentTime, 0.05);
+        this.o2.frequency.setTargetAtTime(f * 2.02, this.ctx.currentTime, 0.05);
+        this.g.gain.setTargetAtTime(active ? (0.03 + v * 0.09) : 0.0001, this.ctx.currentTime, 0.06);
       },
-      playBrake(intensity) {
-        if (!this.ctx || this.muted || intensity < 0.25) return;
-        const now = this.ctx.currentTime;
-        if (now - this.lastBrake < 0.14) return;
-        this.lastBrake = now;
-        const osc = this.ctx.createOscillator();
-        const g = this.ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(1450 + Math.random() * 250, now);
-        osc.frequency.exponentialRampToValueAtTime(620, now + 0.12);
-        g.gain.setValueAtTime(0.05 * intensity, now);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
-        osc.connect(g); g.connect(this.ctx.destination);
-        osc.start(now); osc.stop(now + 0.14);
+      brk(v) {
+        if (!this.ctx || this.muted || v < 0.25) return;
+        const t = this.ctx.currentTime; if (t - this.lastBrk < 0.14) return; this.lastBrk = t;
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(1450, t); o.frequency.exponentialRampToValueAtTime(620, t + 0.12);
+        g.gain.setValueAtTime(0.05 * v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+        o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.14);
       },
-      playCrash(severity = 1) {
+      hit(sev = 1) {
         if (!this.ctx || this.muted) return;
-        const now = this.ctx.currentTime;
-        if (now - this.lastCrash < 0.22) return;
-        this.lastCrash = now;
-        const len = Math.floor(this.ctx.sampleRate * 0.28);
+        const t = this.ctx.currentTime; if (t - this.lastHit < 0.22) return; this.lastHit = t;
+        const len = Math.floor(this.ctx.sampleRate * 0.25);
         const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
-        const src = this.ctx.createBufferSource();
-        src.buffer = buf;
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = 'bandpass'; filter.frequency.value = 340;
-        const g = this.ctx.createGain();
-        g.gain.setValueAtTime(Math.min(0.45, 0.22 * severity), now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-        src.connect(filter); filter.connect(g); g.connect(this.ctx.destination);
-        src.start(now);
-        document.body.classList.remove('shake');
-        void document.body.offsetWidth;
-        document.body.classList.add('shake');
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+        const src = this.ctx.createBufferSource(); src.buffer = buf;
+        const g = this.ctx.createGain(); g.gain.setValueAtTime(Math.min(0.45, 0.22 * sev), t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+        src.connect(g); g.connect(this.ctx.destination); src.start(t);
+        document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake');
       }
     };
 
-    const TEAMS = [
-      { name: 'Ferrari #16', color: '#dc0000', accent: '#fff200' },
-      { name: 'McLaren #4', color: '#ff8000', accent: '#111827' },
-      { name: 'Mercedes #63', color: '#00d2be', accent: '#e2e8f0' },
-      { name: 'Red Bull #1', color: '#1e40af', accent: '#facc15' },
-      { name: 'Aston #14', color: '#006f62', accent: '#d9f99d' },
-      { name: 'Alpine #10', color: '#ec4899', accent: '#38bdf8' }
-    ];
-
-    const cfg = { team: TEAMS[0], track: 'monza', weather: 'dry', tire: 'SOFT' };
-
-    const carList = document.getElementById('carList');
-    TEAMS.forEach((t, i) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'car-btn' + (i === 0 ? ' active' : '');
-      b.innerHTML = `<span class="dot" style="background:${t.color}"></span>${t.name}`;
-      b.onclick = () => {
-        cfg.team = t;
-        [...carList.children].forEach(x => x.classList.remove('active'));
-        b.classList.add('active');
-      };
-      carList.appendChild(b);
-    });
-
-    const bindChips = (id, key) => {
-      const wrap = document.getElementById(id);
-      [...wrap.children].forEach(btn => {
-        btn.onclick = () => {
-          cfg[key] = btn.dataset[key];
-          [...wrap.children].forEach(x => x.classList.remove('active'));
-          btn.classList.add('active');
-        };
-      });
-    };
-    bindChips('trackChips', 'track');
-    bindChips('weatherChips', 'weather');
-    bindChips('tireChips', 'tire');
-
-    // Game state
+    const LEN = 3600;
     const st = {
-      running: false, phase: 'RACE', pos: 0, speed: 0, lane: 0,
-      lap: 1, laps: 3, lapStart: 0, best: Infinity,
-      tire: 'SOFT', wear: 100, drs: false, limits: 0, pen: 0,
-      jump: false, cdStart: 0, rain: false, pitCD: 0, qualiLap: 0,
-      sparks: [], rainDrops: []
+      run: false, phase: 'RACE', pos: 0, spd: 0, lane: 0, lap: 1, laps: 3,
+      lapStart: 0, best: Infinity, wear: 100, drs: false, limits: 0, pen: 0,
+      jump: false, cd: 0, rain: false, pitCD: 0, qStage: 0, sparks: [], drops: []
     };
-    for (let i = 0; i < 160; i++) st.rainDrops.push({ x: Math.random(), y: Math.random(), s: 0.6 + Math.random() * 0.7 });
+    for (let i = 0; i < 150; i++) st.drops.push({ x: Math.random(), y: Math.random(), s: 0.6 + Math.random() * 0.7 });
 
-    const inp = { l: false, r: false, g: false, b: false };
+    let ai = [];
+    function resetAI() {
+      ai = TEAMS.filter(t => t !== cfg.team).slice(0, 5).map((t, i) => ({
+        name: t.name, c: t.c, pos: 190 + i * 175, lane: i % 2 === 0 ? -0.45 : 0.45, spd: 155 + i * 5, lap: 1
+      }));
+    }
+    resetAI();
+
+    const inp = { l: 0, r: 0, g: 0, b: 0 };
     const bindPad = (id, k) => {
       const el = document.getElementById(id);
-      const on = e => { e.preventDefault(); audio.init(); inp[k] = true; el.classList.add('active'); };
-      const off = e => { e.preventDefault(); inp[k] = false; el.classList.remove('active'); };
+      const on = e => { e.preventDefault(); sfx.init(); inp[k] = 1; el.classList.add('active'); };
+      const off = e => { e.preventDefault(); inp[k] = 0; el.classList.remove('active'); };
       el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off);
       el.addEventListener('pointerleave', off); el.addEventListener('pointercancel', off);
     };
-    bindPad('pLeft', 'l'); bindPad('pRight', 'r'); bindPad('pGas', 'g'); bindPad('pBrake', 'b');
-    window.addEventListener('keydown', e => {
-      audio.init();
-      if (e.key === 'ArrowLeft' || e.key === 'a') inp.l = true;
-      if (e.key === 'ArrowRight' || e.key === 'd') inp.r = true;
-      if (e.key === 'ArrowUp' || e.key === 'w') inp.g = true;
-      if (e.key === 'ArrowDown' || e.key === 's') inp.b = true;
-    });
-    window.addEventListener('keyup', e => {
-      if (e.key === 'ArrowLeft' || e.key === 'a') inp.l = false;
-      if (e.key === 'ArrowRight' || e.key === 'd') inp.r = false;
-      if (e.key === 'ArrowUp' || e.key === 'w') inp.g = false;
-      if (e.key === 'ArrowDown' || e.key === 's') inp.b = false;
-    });
+    bindPad('pL', 'l'); bindPad('pR', 'r'); bindPad('pG', 'g'); bindPad('pB', 'b');
+    addEventListener('keydown', e => { sfx.init(); if (e.key === 'ArrowLeft' || e.key === 'a') inp.l = 1; if (e.key === 'ArrowRight' || e.key === 'd') inp.r = 1; if (e.key === 'ArrowUp' || e.key === 'w') inp.g = 1; if (e.key === 'ArrowDown' || e.key === 's') inp.b = 1; });
+    addEventListener('keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'a') inp.l = 0; if (e.key === 'ArrowRight' || e.key === 'd') inp.r = 0; if (e.key === 'ArrowUp' || e.key === 'w') inp.g = 0; if (e.key === 'ArrowDown' || e.key === 's') inp.b = 0; });
 
-    const ai = TEAMS.filter(t => t !== cfg.team).slice(0, 5).map((t, i) => ({
-      name: t.name, color: t.color, pos: 180 + i * 165, lane: (i % 2 === 0 ? -0.45 : 0.45), speed: 155 + i * 5, lap: 1
-    }));
+    const bulbs = [...document.querySelectorAll('#lights .l')];
+    const msg = document.getElementById('msg');
 
-    const bulbs = [...document.querySelectorAll('#lights .bulb')];
-    const banner = document.getElementById('banner');
-
-    function startSession(mode) {
-      audio.init();
-      st.running = true; st.phase = mode; st.pos = 0; st.speed = 0; st.lane = 0;
-      st.lap = 1; st.wear = 100; st.tire = cfg.tire; st.limits = 0; st.pen = 0; st.jump = false;
-      st.rain = cfg.weather === 'rain'; st.qualiLap = 0; st.best = Infinity;
-      document.getElementById('hudWeather').value = cfg.weather;
-      bulbs.forEach(b => b.className = 'bulb');
+    document.getElementById('btnGo').onclick = () => {
+      sfx.init();
+      resetAI();
+      st.run = true; st.pos = 0; st.spd = 0; st.lane = 0; st.lap = 1; st.wear = 100;
+      st.limits = 0; st.pen = 0; st.jump = false; st.rain = cfg.weather === 'rain';
+      st.qStage = 0; st.best = Infinity; st.drs = false;
+      bulbs.forEach(b => b.className = 'l');
       document.getElementById('menu').style.display = 'none';
       document.getElementById('hud').style.display = 'flex';
-      if (mode === 'RACE') {
-        st.phase = 'COUNTDOWN'; st.cdStart = performance.now();
-        document.getElementById('hudMode').textContent = `FORMULA SIM — ${cfg.track.toUpperCase()} RACE`;
-        banner.textContent = '5 RED LIGHTS — DO NOT MOVE';
+      if (cfg.mode === 'race') {
+        st.phase = 'CD'; st.cd = performance.now();
+        document.getElementById('stLine').textContent = `${cfg.track.toUpperCase()} — RACE`;
+        msg.textContent = '5 أضواء حمراء — لا تتحرك';
       } else {
-        st.lapStart = performance.now();
-        document.getElementById('hudMode').textContent = `FORMULA SIM — ${cfg.track.toUpperCase()} Q1`;
-        banner.textContent = 'QUALIFYING HOT LAP';
+        st.phase = 'QUALI'; st.lapStart = performance.now();
+        document.getElementById('stLine').textContent = `${cfg.track.toUpperCase()} — Q1`;
+        msg.textContent = 'لفة سريعة للتأهل';
       }
-    }
-
-    document.getElementById('btnRace').onclick = () => startSession('RACE');
-    document.getElementById('btnQuali').onclick = () => startSession('QUALI');
-    document.getElementById('btnBackMenu').onclick = () => {
-      st.running = false; audio.updateEngine(0, false);
-      document.getElementById('hud').style.display = 'none';
-      document.getElementById('menu').style.display = 'flex';
-    };
-    document.getElementById('hudWeather').onchange = e => { st.rain = e.target.value === 'rain'; };
-    document.getElementById('btnPit').onclick = () => {
-      if (st.pitCD > 0) return;
-      st.wear = 100; st.speed *= 0.35; st.pitCD = 3; banner.textContent = 'PIT STOP COMPLETE';
-    };
-    document.getElementById('btnDrs').onclick = () => {
-      if (!st.rain) { st.drs = !st.drs; banner.textContent = st.drs ? 'DRS OPEN' : 'DRS CLOSED'; }
-    };
-    document.getElementById('btnMute').onclick = () => {
-      audio.muted = !audio.muted;
-      document.getElementById('btnMute').textContent = audio.muted ? 'Sound: OFF' : 'Sound: ON';
     };
 
-    // High-FPS Perspective Formula Circuit Renderer (guaranteed on all mobile GPUs)
-    const canvas = document.getElementById('gameCanvas');
+    document.getElementById('bMenu').onclick = () => { st.run = false; sfx.eng(0, false); document.getElementById('hud').style.display = 'none'; document.getElementById('menu').style.display = 'flex'; };
+    document.getElementById('bPit').onclick = () => { if (st.pitCD > 0) return; st.wear = 100; st.spd *= 0.35; st.pitCD = 3; msg.textContent = 'PIT STOP COMPLETE'; };
+    document.getElementById('bDrs').onclick = () => { if (!st.rain) { st.drs = !st.drs; msg.textContent = st.drs ? 'DRS OPEN' : 'DRS CLOSED'; } };
+    document.getElementById('bRain').onclick = () => { st.rain = !st.rain; msg.textContent = st.rain ? 'RAIN MIRROR ON' : 'DRY TRACK'; };
+    document.getElementById('bMute').onclick = () => { sfx.muted = !sfx.muted; document.getElementById('bMute').textContent = sfx.muted ? 'Muted' : 'Sound'; };
+
+    const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
-    function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+    const resize = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
     addEventListener('resize', resize); resize();
 
-    const TRACK_LEN = 3600;
-    function curveAt(pos) {
-      const m = cfg.track;
-      if (m === 'monza') return Math.sin(pos * 0.0045) * 0.55 + Math.sin(pos * 0.012) * 0.25;
-      if (m === 'silverstone') return Math.sin(pos * 0.007) * 0.85 + Math.cos(pos * 0.003) * 0.35;
-      return Math.sin(pos * 0.009) * 0.95;
+    function curve(p) {
+      if (cfg.track === 'monza') return Math.sin(p * 0.0045) * 0.55 + Math.sin(p * 0.012) * 0.25;
+      if (cfg.track === 'silverstone') return Math.sin(p * 0.007) * 0.85 + Math.cos(p * 0.003) * 0.35;
+      return Math.sin(p * 0.009) * 0.95;
     }
 
-    function addSparks(x, y, count) {
-      for (let i = 0; i < count; i++) {
-        st.sparks.push({ x, y, vx: (Math.random() - 0.5) * 180, vy: -40 - Math.random() * 140, life: 0.35 });
-      }
+    function sparks(x, y, n) {
+      for (let i = 0; i < n; i++) st.sparks.push({ x, y, vx: (Math.random() - 0.5) * 190, vy: -40 - Math.random() * 140, life: 0.35 });
+    }
+
+    function drawCar(x, y, s, c, a, player) {
+      ctx.save(); ctx.translate(x, y);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-34*s, -4*s, 14*s, 18*s); ctx.fillRect(20*s, -4*s, 14*s, 18*s);
+      ctx.fillRect(-38*s, 14*s, 16*s, 22*s); ctx.fillRect(22*s, 14*s, 16*s, 22*s);
+      ctx.fillStyle = '#111827'; ctx.fillRect(-28*s, -16*s, 56*s, 8*s);
+      ctx.fillStyle = player ? '#ff1e00' : '#991b1b'; ctx.fillRect(-10*s, -14*s, 20*s, 4*s);
+      ctx.fillStyle = c;
+      ctx.beginPath(); ctx.moveTo(-16*s,32*s); ctx.lineTo(-10*s,-12*s); ctx.lineTo(10*s,-12*s); ctx.lineTo(16*s,32*s); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = a; ctx.fillRect(-3*s, -8*s, 6*s, 36*s);
+      ctx.fillStyle = '#111827'; ctx.fillRect(-32*s, 30*s, 64*s, 7*s);
+      ctx.restore();
     }
 
     let last = performance.now();
     function loop(now) {
       requestAnimationFrame(loop);
       const dt = Math.min((now - last) / 1000, 0.05); last = now;
-      const w = canvas.width, h = canvas.height, horizon = h * 0.42;
+      const w = canvas.width, h = canvas.height, hz = h * 0.42;
 
-      // Sky + Volumetric-style clouds
-      const sky = ctx.createLinearGradient(0, 0, 0, horizon);
+      const sky = ctx.createLinearGradient(0, 0, 0, hz);
       if (st.rain) { sky.addColorStop(0, '#0f172a'); sky.addColorStop(1, '#334155'); }
       else { sky.addColorStop(0, '#0b1d3a'); sky.addColorStop(1, '#38bdf8'); }
-      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, horizon);
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, hz);
+      ctx.fillStyle = st.rain ? '#14261d' : '#1b4328'; ctx.fillRect(0, hz, w, h - hz);
 
-      ctx.fillStyle = st.rain ? 'rgba(148,163,184,0.35)' : 'rgba(255,255,255,0.28)';
-      for (let i = 0; i < 12; i++) {
-        const cx = ((i * 210 + now * 0.03 - st.lane * 120) % (w + 260)) - 130;
-        const cy = 24 + (i % 3) * 26;
-        ctx.beginPath(); ctx.ellipse(cx, cy, 95, 18, 0, 0, Math.PI * 2); ctx.fill();
+      if (st.run) {
+        if (st.pitCD > 0) st.pitCD -= dt;
+        if (st.phase === 'CD') {
+          const el = (now - st.cd) / 1000;
+          const n = Math.min(5, Math.floor(el / 0.8));
+          bulbs.forEach((b, i) => b.classList.toggle('on', i < n));
+          if ((inp.g || inp.l || inp.r) && el < 4.2 && !st.jump) { st.jump = true; st.pen += 5; msg.textContent = 'JUMP START +5s'; sfx.hit(0.6); }
+          if (el >= 4.4) { bulbs.forEach(b => b.className = 'l go'); st.phase = 'RACE'; st.lapStart = now; msg.textContent = 'LIGHTS OUT!'; }
+        }
+        const maxS = 315 * (0.72 + 0.28 * st.wear / 100) * (st.rain ? 0.78 : 1) * (st.drs ? 1.15 : 1);
+        const can = st.phase !== 'CD' || st.jump;
+        if (can && inp.g) st.spd = Math.min(maxS, st.spd + 195 * dt);
+        else st.spd = Math.max(0, st.spd - 95 * dt);
+        if (inp.b && st.spd > 40) { st.spd = Math.max(0, st.spd - 340 * dt); sfx.brk(Math.min(1, st.spd / 220)); }
+
+        st.lane += (inp.r - inp.l) * 1.45 * dt - curve(st.pos) * (st.spd / 320) * 0.65 * dt;
+        if (Math.abs(st.lane) > 1.35) {
+          st.lane = Math.sign(st.lane) * 1.35; st.spd *= 0.92; st.limits += dt * 1.4;
+          sfx.hit(0.7); sparks(w * 0.5 + st.lane * 120, h * 0.84, 8);
+          if (st.limits >= 3) { st.pen += 5; st.limits = 0; msg.textContent = 'TRACK LIMITS +5s'; }
+        }
+        st.pos += st.spd * dt;
+        st.wear = Math.max(15, st.wear - (st.spd / 300) * dt * 3.2);
+        if (st.pos >= LEN) {
+          st.pos -= LEN; const ms = now - st.lapStart; st.lapStart = now;
+          if (ms > 4000 && ms < st.best) st.best = ms;
+          st.lap++;
+          if (st.phase === 'QUALI') { st.qStage++; document.getElementById('stLine').textContent = `${cfg.track.toUpperCase()} — Q${Math.min(3, st.qStage + 1)}`; }
+          else if (st.lap > st.laps) msg.textContent = `FINISH! PENALTY +${st.pen}s`;
+        }
+        for (const a of ai) {
+          a.pos = (a.pos + a.spd * (st.rain ? 0.82 : 1) * dt) % LEN;
+          const dz = (a.pos - st.pos + LEN) % LEN;
+          if (dz < 28 && Math.abs(a.lane - st.lane) < 0.34) {
+            st.spd *= 0.72; st.lane += st.lane >= a.lane ? 0.25 : -0.25;
+            sfx.hit(1.1); sparks(w * 0.5, h * 0.82, 16); msg.textContent = `COLLISION: ${a.name}`;
+          }
+        }
+        sfx.eng(st.spd / 340, true);
+      } else {
+        sfx.eng(0, false);
       }
 
-      // Ground
-      ctx.fillStyle = st.rain ? '#14261d' : '#1b4328';
-      ctx.fillRect(0, horizon, w, h - horizon);
+      for (let i = 85; i >= 0; i--) {
+        const p = i / 85, y = hz + Math.pow(p, 1.55) * (h - hz);
+        const rw = (0.08 + Math.pow(p, 1.5) * 1.15) * w * 0.55;
+        const cx = w * 0.5 + curve(st.pos + (1 - p) * 520) * (1 - p) * w * 0.26 - st.lane * p * w * 0.35;
+        const stp = Math.floor((st.pos * 0.06 + (1 - p) * 26)) % 2 === 0;
+        ctx.fillStyle = stp ? '#dc2626' : '#f8fafc'; ctx.fillRect(cx - rw * 1.12, y, rw * 2.24, (h - hz) / 85 + 2);
+        ctx.fillStyle = st.rain ? (stp ? '#182230' : '#1f2b3d') : (stp ? '#262b33' : '#2d333d'); ctx.fillRect(cx - rw, y, rw * 2, (h - hz) / 85 + 2);
+        if (st.rain && i % 3 === 0) { ctx.fillStyle = 'rgba(225,6,0,0.16)'; ctx.fillRect(cx - rw * 0.2, y, rw * 0.4, 3); }
+      }
 
-      // Physics
-      if (st.running) {
-        if (st.pitCD > 0) st.pitCD -= dt;
-        if (st.phase === 'COUNTDOWN') {
-          const el
+      for (const a of ai) {
+        const rel = (a.pos - st.pos + LEN) % LEN;
+        if (rel > 20 && rel < 500) {
+          const p = 1 - rel / 500, y = hz + Math.pow(p, 1.55) * (h - hz), sc = 0.25 + Math.pow(p, 1.6) * 2.1;
+          const cx = w * 0.5 + curve(a.pos) * (1 - p) * w * 0.22 + (a.lane - st.lane) * p * w * 0.35;
+          drawCar(cx, y, sc, a.c, '#fff', false);
+        }
+      }
+      drawCar(w * 0.5, h * 0.85, 2.35, cfg.team.c, cfg.team.a, true);
+
+      if (st.rain) {
+        ctx.strokeStyle = 'rgba(186,230,253,0.55)'; ctx.lineWidth = 1.4;
+        for (const d of st.drops) {
+          d.y += d.s * dt * 2.4; d.x -= dt * 0.35;
+          if (d.y > 1) { d.y = 0; d.x = Math.random(); } if (d.x < 0) d.x = 1;
+          ctx.beginPath(); ctx.moveTo(d.x * w, d.y * h); ctx.lineTo(d.x * w - 5, d.y * h + 18); ctx.stroke();
+        }
+      }
+      for (let i = st.sparks.length - 1; i >= 0; i--) {
+        const sp = st.sparks[i]; sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vy += 320 * dt; sp.life -= dt;
+        if (sp.life <= 0) { st.sparks.splice(i, 1); continue; }
+        ctx.fillStyle = '#fbbf24'; ctx.fillRect(sp.x, sp.y, 4, 4);
+      }
+
+      if (st.run) {
+        document.getElementById('telLine').textContent = `${Math.round(st.spd)} km/h | L${Math.min(st.lap, st.laps)}/${st.laps} | ${Math.round(st.wear)}%`;
+        document.getElementById('penLine').textContent = `Pen: +${s
